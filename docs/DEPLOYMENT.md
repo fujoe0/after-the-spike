@@ -14,3 +14,19 @@ The standalone rebuild does not implement immutable saved replay links, historic
 ## Render staging settings (proposed)
 
 Use a new Web Service linked to the private GitHub repository and branch `rebuild-v2.1`. Select Node, root directory blank, build command `npm ci && npm test`, start command `npm start`, health check path `/api/config`. Choose Free if available. Configure `HOST=0.0.0.0`, keep `ENABLE_RAW_EXPORTS=false` and `ALLOW_PUBLIC_LIVE=false`. Render supplies the port. Do not add the live key or enable public live access until the data-use review and user approval are complete. An illustrative-only staging URL can be used for smoke testing; it is not a live-data demo. Free services may sleep or have resource limits. Check the host's current plan terms before creating the service.
+
+## Cloudflare Workers illustrative preview
+
+The `cloudflare-illustrative-preview` branch uses `src/worker.mjs` and serves only
+`public/` as static assets. Run `npm ci && npm test`, then
+`npx --yes wrangler deploy --dry-run` to verify the bundle. Use Workers Free and
+the Cloudflare-provided workers.dev hostname. Keep credentials out of build and
+runtime settings. The preview has no provider request path, and its config always
+disables live data and raw live exports. The local Node entry point remains
+available for existing local workflows.
+
+The illustrative sample uses a Cloudflare rate limiting binding at 30 requests
+per minute per client IP in each Cloudflare location. The counters are approximate.
+This limit protects the sample endpoint and is unsuitable as a global provider
+quota. Live publication requires data-use review, user approval and separate
+quota controls before adding any provider credential.

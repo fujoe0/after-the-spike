@@ -6,3 +6,5 @@ coverage/
 *.log
 exports/
 .DS_Store
+.wrangler/
+.dev.vars*
