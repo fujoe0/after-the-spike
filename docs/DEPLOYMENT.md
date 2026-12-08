@@ -10,3 +10,7 @@
 8. Scan the full repository and history for credentials before making it public. Confirm code/asset licensing, data attribution and hackathon requirements. Check the public URL in a signed-out browser. Complete the demo video and submission only after the release gates pass.
 
 The standalone rebuild does not implement immutable saved replay links, historical pool discovery or persistent storage. These were not part of the verified original workflow and are not promised in the submission.
+
+## Render staging settings (proposed)
+
+Use a new Web Service linked to the private GitHub repository and branch `rebuild-v2.1`. Select Node, root directory blank, build command `npm ci && npm test`, start command `npm start`, health check path `/api/config`. Choose Free if available. Configure `HOST=0.0.0.0`, keep `ENABLE_RAW_EXPORTS=false` and `ALLOW_PUBLIC_LIVE=false`. Render supplies the port. Do not add the live key or enable public live access until the data-use review and user approval are complete. An illustrative-only staging URL can be used for smoke testing; it is not a live-data demo. Free services may sleep or have resource limits. Check the host's current plan terms before creating the service.

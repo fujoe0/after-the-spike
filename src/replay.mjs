@@ -3,7 +3,7 @@ export const SOL='So11111111111111111111111111111111111111112';
 export const SOL_POOL='Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE';
 export const JUP='JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
 export const WINDOWS=[24,48,72];
-export const VERSION='2.0.0';
+export const VERSION='2.1.0';
 export class ReplayError extends Error {constructor(message,status=400){super(message);this.status=status;}}
 const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 export function isMint(s){if(typeof s!=='string'||s.length<32||s.length>44)return false;let n=0n;for(const c of s){const i=alphabet.indexOf(c);if(i<0)return false;n=n*58n+BigInt(i);}let bytes=0;while(n>0n){bytes++;n>>=8n;}return bytes+(s.match(/^1*/)?.[0].length||0)===32;}
@@ -45,7 +45,11 @@ export function analyze({token,pool,benchmarkPool,period,tokenRows,solRows,fetch
   const a=normalizeCandles(tokenRows,period),b=normalizeCandles(solRows,period);
   const ac=coverage(a),bc=coverage(b);const p0=a[0]?.o??null,p1=a.at(-1)?.c??null,s0=b[0]?.o??null,s1=b.at(-1)?.c??null;
   let peak=null;for(const r of a){if(r&&(!peak||r.c>peak.c))peak=r;}
-  const first=sumVolume(a.slice(0,period.hours/2)),second=sumVolume(a.slice(period.hours/2));
+  const half=period.hours/2, firstRows=a.slice(0,half), secondRows=a.slice(half);
+  const first=sumVolume(firstRows),second=sumVolume(secondRows);
+  const volumeCoverage={first:{observed:firstRows.filter(r=>r&&nonneg(r.v)).length,expected:half},second:{observed:secondRows.filter(r=>r&&nonneg(r.v)).length,expected:half}};
+  const missingVolume=period.hours-volumeCoverage.first.observed-volumeCoverage.second.observed;
+  const volumeReason=missingVolume?`${missingVolume} hourly volume ${missingVolume===1?'observation is':'observations are'} missing.`:first===0?'First-half volume is zero.':null;
   const ret=ratio(p1,p0),solRet=ratio(s1,s0),peakRet=ratio(peak?.c,p0),fromPeak=ratio(p1,peak?.c);
   const relative=ret!=null&&solRet!=null?ratio(p1/p0,s1/s0):null;
   const volumeChange=first!=null&&first>0&&second!=null?100*(second/first-1):null;
@@ -55,11 +59,12 @@ export function analyze({token,pool,benchmarkPool,period,tokenRows,solRows,fetch
     {label:'USD price change',value:ret,text:ret==null?'A starting open or final close is missing.':`${token.symbol} changed ${fmt(ret)} in USD over the selected window.`,formula:'100 × (final close / starting open − 1)',inputs:{startingOpen:p0,finalClose:p1}},
     {label:'Relative to SOL',value:relative,text:relative==null?'Matching starting and ending prices are unavailable.':`The value of ${token.symbol} measured in SOL changed ${fmt(relative)} over the same window.`,formula:'100 × ((token final / token start) / (SOL final / SOL start) − 1)',inputs:{tokenStart:p0,tokenEnd:p1,solStart:s0,solEnd:s1}},
     {label:'End versus highest close',value:fromPeak,text:fromPeak==null?'A final close or observed peak is missing.':`The final price was ${Math.abs(fromPeak).toFixed(2)}% ${fromPeak<0?'below':fromPeak>0?'above':'from'} the highest observed hourly close.`,formula:'100 × (final close / highest observed hourly close − 1)',inputs:{highestClose:peak?.c??null,closeTime:peak?new Date((peak.t+HOUR)*1000).toISOString():null,finalClose:p1}},
-    {label:'Trading volume change',value:volumeChange,text:volumeChange==null?'Both equal halves need complete volume data and a nonzero first half.':`Reported volume was ${usd(first)} in the first half and ${usd(second)} in the second (${fmt(volumeChange)}).`,formula:'100 × (second-half volume / first-half volume − 1)',inputs:{firstHalfUsd:first,secondHalfUsd:second,hoursPerHalf:period.hours/2}}
+    {label:'Trading volume change',value:volumeChange,text:volumeChange==null?`${volumeReason||'Volume data is incomplete.'} A percentage comparison requires both complete halves and nonzero first-half volume.`:`Reported volume was ${usd(first)} in the first half and ${usd(second)} in the second (${fmt(volumeChange)}).`,formula:'100 × (second-half volume / first-half volume − 1)',inputs:{firstHalfUsd:first,secondHalfUsd:second,hoursPerHalf:half,firstHalfHoursObserved:volumeCoverage.first.observed,secondHalfHoursObserved:volumeCoverage.second.observed}}
   ];
   const move=n=>n===0?'unchanged':`${n>0?'up':'down'} ${Math.abs(n).toFixed(2)}%`;
-  const summary=ret==null?'The available observations do not establish a full-window return.':peakRet!=null&&peakRet>0&&peakRet-ret>=2?`${token.symbol} was ${move(peakRet)} at its highest observed hourly close. It ended the ${period.hours}-hour window ${move(ret)}.`:`${token.symbol} ended the ${period.hours}-hour window ${move(ret)} in USD.${solRet==null?'':` SOL was ${move(solRet)} over the same period.`}`;
-  return {version:VERSION,illustrative,token,pool,benchmarkPool,period,fetchedAt,coverage:{token:ac,sol:bc},metrics,points,claims,summary,evidence,notes:[illustrative?'Synthetic example; no market observations are used.':'The selected pool is fixed for the replay; selection uses current reported reserves among up to 20 results.', 'Prices are in USD; indexed series start at 100 only when the starting open exists. Missing intervals are not filled.', 'The highest observed hourly close is not an intrahour high or maximum drawdown.', 'Volume compares equal halves, not periods before and after the peak. It measures activity, not net inflow.', ...(benchmarkWarning?[benchmarkWarning]:[]), ...(ac.observed<ac.expected||bc.observed<bc.expected?['Incomplete coverage: observed closes may miss a higher or lower price.']:[])]};
+  const verb=n=>n===0?'was unchanged':`${n>0?'rose':'fell'} ${Math.abs(n).toFixed(2)}%`;
+  const summary=ret==null?'A starting or ending price is missing; the full-window return cannot be calculated.':ret>0&&relative!=null&&relative<0?`${token.symbol} rose ${ret.toFixed(2)}% in ${period.hours} hours but underperformed SOL.${volumeChange!=null&&volumeChange<=-20?` Reported volume was ${Math.abs(volumeChange).toFixed(2)}% lower in the second half.`:''}`:peakRet!=null&&peakRet>0&&peakRet-ret>=2?`${token.symbol} was up ${peakRet.toFixed(2)}% at its highest hourly close, then finished the ${period.hours}-hour window ${move(ret)}.`:`${token.symbol} ${verb(ret)} in USD over ${period.hours} hours.${solRet==null?'':` SOL ${verb(solRet)}.`}`;
+  return {version:VERSION,illustrative,token,pool,benchmarkPool,period,fetchedAt,coverage:{token:ac,sol:bc,volume:volumeCoverage},volumeReason,metrics,points,claims,summary,evidence,notes:[illustrative?'Synthetic example; no market observations are used.':'The selected pool is fixed for the replay; selection uses current reported reserves among up to 20 results.', 'Prices are in USD; indexed series start at 100 only when the starting open exists. Missing intervals are not filled.', 'The highest observed hourly close is not an intrahour high or maximum drawdown.', 'Volume compares equal halves, not periods before and after the peak. It measures activity, not net inflow.', ...(benchmarkWarning?[benchmarkWarning]:[]), ...(ac.observed<ac.expected||bc.observed<bc.expected?['Incomplete coverage: observed closes may miss a higher or lower price.']:[])]};
 }
 export function sampleReplay(){
   const period=periodFor(24,1767225600,Date.UTC(2026,0,2));
