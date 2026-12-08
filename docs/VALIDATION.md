@@ -12,3 +12,10 @@
 - Offline Chromium checks passed for BONK/WIF presets, readable calculation labels, report card generation and PNG download, and a 390px viewport without horizontal overflow. Local HTTP configuration endpoint responded; browser-to-localhost navigation was blocked by the test environment, so the browser checks used synthetic responses.
 - User-tested V2 on Windows: 20/20 tests, live connection, JUP 24h (23/24 token hours), BONK 48h (45/48), WIF 72h (72/72), PNG download. WIF reported volume fell 61.64% between equal 36-hour halves; arithmetic agreed with displayed inputs. These are observed application results, not independent provider-data verification.
 - V2.1 live API verification and public deployment remain pending. No provider dataset is bundled.
+
+## Display-only Worker review (8 December 2026)
+
+- All 28 Node tests passed, including checks on the summary fields, PNG contents, sample rate limit, disabled live routes and mocked provider.
+- Wrangler 4.172.0 built the Worker with seven public assets. The bundle uses the assets and rate limiter bindings.
+- Requests to the local Workers runtime returned the two policy pages, a summary and two PNG charts. Both live routes returned HTTP 503. The raw export paths and private source paths checked returned HTTP 404.
+- An isolated Chromium session exercised the agreement form, playback, expanded calculation and PNG download at desktop (1280 px) and mobile (390 px) widths. Both viewports rendered without horizontal overflow. All replay requests stayed on the local origin.

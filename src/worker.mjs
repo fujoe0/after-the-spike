@@ -1,4 +1,5 @@
 import { sampleReplay } from './replay.mjs';
+import { chartPaths, displaySummary, priceChart, volumeChart } from './display-replay.mjs';
 
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
@@ -15,7 +16,33 @@ function json(data, status = 200, headers = {}) {
   });
 }
 
-let sample;
+// Only the fixed synthetic example is retained between requests. Cache completed
+// images, never a stream or promise attached to another request's I/O lifetime.
+let sample, summary, priceImage, volumeImage;
+
+async function sampleResponse(pathname, request, env) {
+  const key = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const { success } = await env.SAMPLE_RATE_LIMITER.limit({ key });
+  if (!success) {
+    return json({ error: 'Request limit reached. Try again in a minute.' }, 429, { 'Retry-After': '60' });
+  }
+  sample ??= sampleReplay();
+  if (pathname === '/api/sample') {
+    summary ??= displaySummary(sample);
+    return json(summary);
+  }
+  let image;
+  if (pathname === chartPaths.price) {
+    priceImage ??= await priceChart(sample.points);
+    image = priceImage;
+  } else {
+    volumeImage ??= await volumeChart(sample.points);
+    image = volumeImage;
+  }
+  return new Response(image, {
+    headers: { ...securityHeaders, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' },
+  });
+}
 export default {
   async fetch(request, env) {
     try {
@@ -27,15 +54,10 @@ export default {
         switch (pathname) {
           case '/api/config':
             return json({ live: false, rawExports: false });
-          case '/api/sample': {
-            const key = request.headers.get('CF-Connecting-IP') || 'unknown';
-            const { success } = await env.SAMPLE_RATE_LIMITER.limit({ key });
-            if (!success) {
-              return json({ error: 'Request limit reached. Try again in a minute.' }, 429, { 'Retry-After': '60' });
-            }
-            sample ??= sampleReplay();
-            return json(sample);
-          }
+          case '/api/sample':
+          case chartPaths.price:
+          case chartPaths.volume:
+            return await sampleResponse(pathname, request, env);
           case '/api/connection':
           case '/api/replay':
             return json({ error: 'This preview uses illustrative data only. Explore the illustrative replay.' }, 503);

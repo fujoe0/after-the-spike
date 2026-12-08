@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { inflateSync } from 'node:zlib';
 import worker from '../src/worker.mjs';
 import { sampleReplay } from '../src/replay.mjs';
 
@@ -16,7 +17,7 @@ test('preview stays illustrative even if live settings are present', async () =>
   }
 });
 
-test('sample uses the existing synthetic replay and respects the rate limiter', async () => {
+test('sample exposes only display fields derived from the existing synthetic replay', async () => {
   const req = request('/api/sample', { headers: { 'CF-Connecting-IP': '192.0.2.1' } });
   const env = { SAMPLE_RATE_LIMITER: { limit: async ({ key }) => {
     assert.equal(key, '192.0.2.1');
@@ -25,12 +26,73 @@ test('sample uses the existing synthetic replay and respects the rate limiter', 
   const response = await worker.fetch(req, env);
   assert.equal(response.status, 200);
   const data = await response.json();
+  const source = sampleReplay();
   assert.equal(data.illustrative, true);
-  assert.deepEqual(data, JSON.parse(JSON.stringify(sampleReplay())));
-  env.SAMPLE_RATE_LIMITER.limit = async () => ({ success: false });
-  const limited = await worker.fetch(req, env);
-  assert.equal(limited.status, 429);
-  assert.equal(limited.headers.get('Retry-After'), '60');
+  assert.deepEqual(Object.keys(data).sort(), [
+    'claims', 'coverage', 'illustrative', 'images', 'metrics', 'period', 'pool',
+    'priceScale', 'summary', 'token', 'version', 'volumeReason',
+  ]);
+  assert.deepEqual(data.coverage, source.coverage);
+  assert.equal(data.summary, source.summary);
+  assert.deepEqual(data.claims, source.claims.map(({ label, value, text, formula }) => (
+    { label, value: Number(value.toFixed(2)), text, formula }
+  )));
+  assert.deepEqual(data.period, { start: source.period.start, end: source.period.end, hours: source.period.hours });
+  assert.deepEqual(data.token, { symbol: source.token.symbol, name: source.token.name });
+  assert.deepEqual(data.pool, { name: source.pool.name, dex: source.pool.dex });
+  assert.deepEqual(data.metrics, {
+    volumeBeforeUsd: source.metrics.volumeBeforeUsd, volumeAfterUsd: source.metrics.volumeAfterUsd,
+  });
+  assert.deepEqual(data.images, { price: '/api/sample/price.png', volume: '/api/sample/volume.png' });
+  assert.deepEqual(Object.keys(data.priceScale).sort(), ['max', 'min']);
+});
+
+test('charts contain rendered pixels only, including when raw export or frame parameters are supplied', async () => {
+  const env = { SAMPLE_RATE_LIMITER: { limit: async () => ({ success: true }) } };
+  const get = path => worker.fetch(request(path), env);
+  for (const [name, height] of [['price', 360], ['volume', 160]]) {
+    const path = '/api/sample/' + name + '.png';
+    const res = await get(path);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('Content-Type'), 'image/png');
+    const bytes = Buffer.from(await res.arrayBuffer());
+    assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    const chunks = [];
+    let pixels;
+    for (let offset = 8; offset < bytes.length;) {
+      const size = bytes.readUInt32BE(offset);
+      const type = bytes.toString('ascii', offset + 4, offset + 8);
+      const data = bytes.subarray(offset + 8, offset + 8 + size);
+      chunks.push(type);
+      if (type === 'IHDR') {
+        assert.equal(data.readUInt32BE(0), 1000);
+        assert.equal(data.readUInt32BE(4), height);
+        assert.equal(data[9], 3);
+      }
+      if (type === 'IDAT') pixels = inflateSync(data);
+      offset += size + 12;
+    }
+    assert.deepEqual(chunks, ['IHDR', 'PLTE', 'IDAT', 'IEND']);
+    assert.equal(pixels.length, 1001 * height);
+    assert.ok(pixels.includes(3), 'chart has plotted the token');
+    assert.ok(pixels.includes(name === 'price' ? 4 : 5), 'chart has both series or halves');
+    const query = await get(path + '?raw=1&format=json&hour=1');
+    assert.deepEqual(Buffer.from(await query.arrayBuffer()), bytes);
+  }
+  const summary = await get('/api/sample?format=csv&raw=true');
+  assert.equal('points' in await summary.json(), false);
+  for (const path of ['/api/sample.csv', '/api/sample.json', '/api/sample/data', '/api/export']) {
+    assert.equal((await get(path)).status, 404);
+  }
+});
+
+test('the rate limiter applies to summaries and to each chart, including cached images', async () => {
+  const env = { SAMPLE_RATE_LIMITER: { limit: async () => ({ success: false }) } };
+  for (const path of ['/api/sample', '/api/sample/price.png', '/api/sample/volume.png']) {
+    const limited = await worker.fetch(request(path), env);
+    assert.equal(limited.status, 429);
+    assert.equal(limited.headers.get('Retry-After'), '60');
+  }
 });
 
 test('only asset paths reach the static binding, with security headers applied', async () => {

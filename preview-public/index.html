@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay a synthetic Solana market example and see how token returns compare with SOL.">
+  <title>After the Spike — Illustrative replay</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#open">Skip to replay</a>
+  <header class="shell mast">
+    <a class="brand" href="/">AFTER<span>THE SPIKE<span class="dot">.</span></span></a>
+    <nav aria-label="Main navigation"><a href="#method">Method</a><a href="#credits">Credits</a><span class="status">Illustrative preview</span></nav>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">SOLANA MARKET RESEARCH</div>
+        <h1>What price<br>alone leaves out<span class="dot">.</span></h1>
+        <p>Follow a token’s price alongside SOL, then see what happened to trading volume across the same window.</p>
+        <a class="hero-link" href="#open">Explore the example <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art"><img src="/lens.svg" alt="An illustrative price path viewed through a lens" width="520" height="340"></div>
+    </section>
+
+    <section id="open" class="builder">
+      <div class="builder-head">
+        <h2>Open the illustrative replay</h2>
+        <p>One synthetic token, a SOL benchmark, and 24 hours of generated observations.</p>
+      </div>
+      <form id="access-form">
+        <label class="agreement" for="agreement">
+          <input type="checkbox" id="agreement" required>
+          <span>I agree to the <a href="/terms" target="_blank" rel="noopener noreferrer">user agreement</a> and have read the <a href="/privacy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</span>
+        </label>
+        <button class="primary" id="open-replay" type="submit">Open replay ↗</button>
+      </form>
+      <p id="loading-status" class="message" role="status" hidden></p>
+      <noscript><p class="notice">Enable JavaScript to view the replay. The method and policies are available below.</p></noscript>
+    </section>
+
+    <section id="report" class="report" aria-labelledby="report-title" hidden>
+      <header class="report-heading">
+        <div>
+          <p class="eyebrow" id="window-dates"></p>
+          <h2 id="report-title" tabindex="-1">An example replay</h2>
+          <p id="summary"></p>
+        </div>
+        <div class="report-mark"><span>WINDOW</span><strong id="window-hours"></strong><span>HOURS</span></div>
+      </header>
+      <div class="report-grid">
+        <section class="chart-card">
+          <div class="card-head"><div><h3>Price against SOL</h3><p>Both series start at an index of 100.</p></div>
+            <div class="legend"><span><i class="token-key"></i><b id="symbol"></b></span><span><i class="sol-key"></i>SOL</span></div>
+          </div>
+          <div class="plot-wrap">
+            <div class="plot-scale" aria-hidden="true"><span id="scale-top"></span><span id="scale-bottom"></span></div>
+            <canvas id="price-plot" role="img" aria-label="Illustrative token and SOL indexed price chart. The full-window results are shown alongside the chart."></canvas>
+          </div>
+          <div class="playhead"><div><span>REPLAY TIME · UTC</span><strong id="play-time"></strong></div>
+            <button id="play" class="primary small" type="button">Play</button>
+          </div>
+          <label for="scrub" class="sr">Replay hour</label><input type="range" id="scrub" min="0" step="1">
+          <div class="chart-foot"><span id="start-time"></span><button id="restart" type="button" class="text-button">Restart</button><span id="end-time"></span></div>
+          <p class="credit">Synthetic observations. Project integration: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API ↗</a></p>
+        </section>
+        <section class="metric-stack">
+          <div class="metric-intro"><h3>Full-window figures</h3><p>These figures describe the full 24 hours, including during playback.</p></div>
+          <div id="metrics"></div><p id="coverage" class="coverage"></p>
+        </section>
+      </div>
+      <div class="report-grid lower">
+        <section class="panel">
+          <div class="card-head"><div><h3>Trading activity</h3><p>Hourly USD volume in the synthetic pool. The midpoint divides the window into two equal halves.</p></div></div>
+          <img id="volume-plot" alt="Illustrative hourly trading volume for the first and second halves of the window">
+          <div class="volume-totals"><div><span>FIRST HALF</span><strong id="first-volume"></strong><small id="first-coverage"></small></div>
+            <div><span>SECOND HALF</span><strong id="second-volume"></strong><small id="second-coverage"></small></div></div>
+          <p class="credit">Synthetic observations. Project integration: <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Powered by CoinGecko API ↗</a></p>
+        </section>
+        <section class="panel"><h3>How each figure was calculated</h3><p>Expand a result to inspect its formula.</p><div id="calculations"></div></section>
+      </div>
+      <section class="export-panel">
+        <div><h2>Share this report</h2><p>The card and caption include the window, results, and synthetic-data label.</p></div>
+        <div class="export-actions"><button class="primary" type="button" id="create-card">Generate report card ↗</button>
+          <button class="secondary" type="button" id="copy-caption">Copy caption</button></div>
+      </section>
+    </section>
+
+    <section class="method" id="method">
+      <h2>How to read a replay</h2>
+      <div class="method-grid">
+        <article><h3>Price change</h3><p>Compares the first opening price with the final closing price in USD.</p></article>
+        <article><h3>Relative performance</h3><p>Compares the token’s growth ratio with SOL’s growth ratio over the same window.</p></article>
+        <article><h3>Highest observed close</h3><p>Compares the final closing price with the highest observed hourly close.</p></article>
+        <article><h3>Trading volume</h3><p>Compares reported volume in two equal halves of the window. Volume measures activity in one pool.</p></article>
+      </div>
+    </section>
+    <section id="credits" class="credits"><h3>Data credits</h3><p>The project integrates <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">CoinGecko API ↗</a> for market analysis. All prices, volumes and findings in this preview come from generated observations.</p></section>
+  </main>
+  <footer class="shell footer">
+    <a class="brand" href="/">AFTER<span>THE SPIKE<span class="dot">.</span></span></a>
+    <div>Built by Joseph Sanni / Fujoe<br><span>Long Tail 2026 · Analytics, Data &amp; Media</span></div>
+    <nav aria-label="Policies"><a href="/terms">User agreement</a><a href="/privacy">Privacy policy</a></nav>
+  </footer>
+  <dialog id="card-dialog" aria-labelledby="card-title">
+    <div class="dialog-head"><h2 id="card-title">Report card</h2><button class="secondary" id="close-card" type="button">Close</button></div>
+    <img id="card-image" alt="Shareable replay report card with synthetic data label">
+    <div class="dialog-actions"><a class="primary" id="download" download="after-the-spike-illustrative.png">Download PNG</a><button id="share" class="secondary" type="button" hidden>Share image</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body></html>

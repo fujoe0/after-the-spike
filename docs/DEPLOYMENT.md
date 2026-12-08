@@ -18,8 +18,8 @@ Use a new Web Service linked to the private GitHub repository and branch `rebuil
 ## Cloudflare Workers illustrative preview
 
 The `cloudflare-illustrative-preview` branch uses `src/worker.mjs` and serves only
-`public/` as static assets. Run `npm ci && npm test`, then
-`npx --yes wrangler deploy --dry-run` to verify the bundle. Use Workers Free and
+`preview-public/` as static assets. Run `npm ci && npm test`, then
+`npx --yes wrangler@4.172.0 deploy --dry-run` to verify the bundle. Use Workers Free and
 the Cloudflare-provided workers.dev hostname. Keep credentials out of build and
 runtime settings. The preview has no provider request path, and its config always
 disables live data and raw live exports. The local Node entry point remains

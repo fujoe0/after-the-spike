@@ -4,7 +4,19 @@ Replay Solana token moves, compare them with SOL, and inspect the calculations b
 
 Built by Joseph Sanni / Fujoe for Long Tail 2026, Analytics, Data & Media. This is a **standalone rebuild**, not an export of the original private Site. The existing deployment has not been modified.
 
-## Run locally
+## Review the display-only Worker
+
+On the `cloudflare-illustrative-preview` branch, run these commands from the repository root with Node.js 22 or later:
+
+```sh
+npm ci
+npm test
+npx --yes wrangler@4.172.0 dev --local --ip 127.0.0.1 --port 8787
+```
+
+Open `http://127.0.0.1:8787` to review the synthetic replay, user agreement and privacy policy. The Worker serves the charts as images and sends the browser selected full-window findings. It requires no credentials. Its static files are in `preview-public/`.
+
+## Run the original Node app locally
 
 Requires Node.js 22 or later. There are no third-party runtime dependencies.
 
