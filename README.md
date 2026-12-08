@@ -1,51 +1,57 @@
 # After the Spike
 
-Evidence-backed Solana market replays powered by CoinGecko.
+Replay Solana token moves, compare them with SOL, and inspect the calculations behind a dated visual market report.
 
-After the Spike helps researchers and creators replay token price movements, compare performance with SOL, and inspect the calculations and sources behind a visual market report.
+Built by Joseph Sanni / Fujoe for Long Tail 2026, Analytics, Data & Media. This is a **standalone rebuild**, not an export of the original private Site. The existing deployment has not been modified.
 
-Built by Joseph Sanni / Fujoe for the Long Tail hackathon, Analytics, Data & Media track.
+## Run locally
 
-> **Development status:** Private submission preparation. The original application source has not yet been imported into this repository. Local setup instructions and the public demo link will be added after the final build is verified.
+Requires Node.js 22 or later. There are no third-party runtime dependencies.
 
-## The replay
+```sh
+npm ci
+npm test
+npm start
+```
 
-1. Select a Solana token mint and a historical window.
-2. Retrieve hourly USD price and reported trading volume for a declared trading pool.
-3. Compare the token with SOL over matching timestamps.
-4. Inspect the return, highest hourly close, relative performance, trading activity and evidence.
-5. Generate an attributed visual report.
+Open `http://127.0.0.1:3000`. The default experience uses a clearly marked synthetic replay, so no API key is required to explore the interface.
 
-## Methodology
+For live requests, copy `.env.example` to `.env` and enter your CoinGecko Pro/Analyst API key locally. Restart the server. Use **Check connection**, then select a token mint and build a replay. Never put the key in a browser, repository, screenshot or shared archive. The original Site's secret is not automatically available to this rebuild.
 
-Let P0 and P1 be the token's starting open and final close, S0 and S1 the matching SOL values, H the highest observed hourly close, and V1 and V2 the reported trading volumes in equal halves of the window.
+Windows PowerShell: `Copy-Item .env.example .env` (then edit `.env` locally).
 
-| Measure | Calculation |
+## Features
+
+- Solana mint validation and a 24-, 48- or 72-hour window with optional historical UTC end time.
+- A fixed token pool per replay, selected by current reported reserves among up to 20 returned pools. The SOL benchmark uses the declared SOL/USDC Orca pool from the original verified export.
+- Completed hourly observations, indexed price comparison, playback, scrubbing and volume chart.
+- Full-window return, relative return against SOL, end versus highest observed close and equal-half volume change.
+- Expandable formulas, inputs, coverage, source requests and timestamps.
+- PNG story cards, factual captions, window links and optional local JSON/CSV exports. Synthetic data is labelled throughout.
+
+## Architecture
+
+`server.mjs` serves the static interface and same-origin API. `src/coingecko.mjs` is the server-only provider adapter; `src/replay.mjs` is the deterministic calculation layer. `public/` contains the responsive interface, original vector lens motif and browser-generated report cards. `tests/` contains synthetic fixtures and mocked-provider tests. No provider datasets are bundled.
+
+CoinGecko Pro requests use a fixed HTTPS origin and the documented token-pool lookup and hourly pool OHLCV endpoints. The key is sent only in the provider request header. Redirects are not followed. Missing observations are left as gaps, not fabricated or forward-filled.
+
+## Interpretation
+
+| Measure | Formula |
 | --- | --- |
-| Token return | 100 × (P1/P0 − 1) |
-| Highest hourly close return | 100 × (H/P0 − 1) |
-| End relative to highest hourly close | 100 × (P1/H − 1) |
-| Relative performance against SOL | 100 × ((P1/P0)/(S1/S0) − 1) |
-| Volume change | 100 × (V2/V1 − 1), undefined when V1 is zero |
+| USD change | 100 × (final close / starting open − 1) |
+| Relative to SOL | 100 × ((token final / token start) / (SOL final / SOL start) − 1) |
+| End versus highest close | 100 × (final close / highest observed hourly close − 1) |
+| Volume change | 100 × (second-half volume / first-half volume − 1) |
 
-The analysis describes a selected pool, not every market for a token. The highest hourly close is not the intrahour high, and the end-versus-peak measure is not maximum drawdown. Trading volume measures reported activity, not net inflows. Missing observations must be disclosed.
+The highest observed hourly close is not the intrahour high or maximum drawdown. Volume comparisons require complete observations in both halves and a nonzero first-half volume. A replay describes one selected pool, not every market for the token. Current pool selection does not reconstruct historical liquidity leadership. A replay link fixes the token and time window, not the provider response or pool selection. No causal or predictive claim is made.
 
-## CoinGecko and Solana
+## Release status
 
-The prototype uses CoinGecko's onchain token-pool lookup and hourly OHLCV endpoints for Solana. Token mint addresses identify assets; selected DEX pools supply the historical observations and SOL benchmark.
+The rebuilt calculation and mocked-provider tests pass. Offline browser checks and local HTTP smoke tests have been performed; live authentication and historical replay against the new server still require a real key and deployment. See `docs/VALIDATION.md` and `docs/DEPLOYMENT.md` before public release.
 
 Data attribution: [Powered by CoinGecko API](https://www.coingecko.com/en/api).
 
-## Submission readiness
+References: [Top pools by token address](https://docs.coingecko.com/reference/top-pools-contract-address), [Pool OHLCV](https://docs.coingecko.com/reference/pool-ohlcv-contract-address).
 
-- [x] Initial private repository
-- [x] Independent arithmetic check of the recorded JUP replay
-- [ ] Import and review original application source
-- [ ] Verify clean-clone setup and tests
-- [ ] Review API credentials, repository history and data-use rights
-- [ ] Verify public demo and additional live replays
-- [ ] Complete screenshots, demo video and final submission
-
-No provider datasets or API credentials should be committed. Public data-export features and retention must follow applicable API terms. Final code and asset licensing will be confirmed before publication.
-
-Historical research and reporting only; not investment advice.
+Historical research and reporting only. Not investment advice. No reuse licence is granted by this draft; confirm competition and third-party terms before publication.
