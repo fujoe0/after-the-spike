@@ -25,6 +25,28 @@ A token's percentage gain is only part of a move. It may have gained less than S
 
 The synthetic example is a separate, clearly labelled demonstration. If live access is unavailable, the app explains that state rather than substituting synthetic results.
 
+## Screenshots from the deployed app
+
+Captured on 12 December 2026 from the real WIF/SOL replay for **9–12 December, 02:00 UTC**. These dated captures show the observed provider response; a later request may return revised observations.
+
+### The complete replay
+
+![Live WIF and SOL chart with all four comparisons and 72 of 72 hourly observations](docs/screenshots/01-wif-replay.jpg)
+
+### Inspectable calculations and volume
+
+![Equal-half trading volume alongside the expanded relative-performance formula and inputs](docs/screenshots/02-calculation.jpg)
+
+### Traceable sources
+
+![Token mint, selected pool, SOL benchmark, UTC window and provider request receipts](docs/screenshots/03-sources.jpg)
+
+### Generated report card
+
+![Real WIF report-card preview with dated findings, coverage and CoinGecko attribution](docs/screenshots/04-report-card.jpg)
+
+The report-card preview rendered successfully. Saved-file download completion remains separately unverified because the browser's download-watching APIs timed out and browser policy blocked its internal downloads page.
+
 ## How CoinGecko API is used
 
 CoinGecko is the data source for the live product. The server uses its Pro API to select a Solana token pool, retrieve completed hourly OHLCV observations for that pool, and retrieve matching SOL/USDC observations:
@@ -106,9 +128,13 @@ No visitor account, wallet, advertising tracker or visitor database is required.
 
 ## Release verification
 
-The illustrative deployment passed all 28 tests in Cloudflare on 12 December. The live release currently passes **41 automated tests**, including configuration, provider errors, shared quotas, missing observations and chart expiry. See [VALIDATION.md](docs/VALIDATION.md) for scope and pending checks.
+The live release passes **42 automated tests**, including configuration, provider errors, shared quotas, missing observations, chart expiry and a regression for Cloudflare's native-fetch receiver requirement. The fix was deployed in commit `92cdc17` on 12 December, after which the public app's CoinGecko connection check succeeded.
 
-Production live authentication, three actual historical replay checks, final screenshots and the public demo video must be verified before marking the submission complete. Synthetic or mocked-provider tests are not live-market verification.
+Actual JUP 24-hour, BONK 48-hour and WIF 72-hour replays were inspected on the deployed product. JUP and BONK demonstrated withholding of comparisons unsupported by missing observations. WIF's four results independently reproduce from the displayed calculation inputs; BONK's relative comparison agrees within those inputs' displayed precision. The complete figures and limits are recorded in [VALIDATION.md](docs/VALIDATION.md).
+
+Desktop chart reveal, formula expansion and report-card preview worked. Caption/window-link controls displayed success feedback. A 390px viewport override showed no horizontal overflow. Completed PNG download still needs independent confirmation: browser download inspection was unavailable even though the report preview rendered successfully.
+
+Final product screenshots, public repository access and the publicly viewable demo video remain to be completed before the submission is marked ready. These production observations are recorded separately from synthetic and mocked-provider tests.
 
 ## References
 
