@@ -34,7 +34,6 @@ export class ReplayGatewayCore {
     this.env = env;
     this.now = now;
     this.limits = limits;
-    this.fetcher = fetcher;
     this.pending = new Map();
     this.artifacts = new Map();
     this.cached = new Map();
@@ -42,7 +41,8 @@ export class ReplayGatewayCore {
     this.connectionPending = null;
     this.client = createClient(env.COINGECKO_API_KEY || '', async (url, options) => {
       await this.reserveProviderCall();
-      return this.fetcher(url, options);
+      // Keep ambient fetch's receiver neutral; workerd rejects a gateway instance.
+      return fetcher(url, options);
     });
   }
 

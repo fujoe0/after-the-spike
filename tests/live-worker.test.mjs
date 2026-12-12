@@ -84,6 +84,25 @@ test('live config requires a key, explicit switch and quota infrastructure; no c
   }
 });
 
+test('provider fetch is invoked without a gateway receiver for connection and replay requests', async () => {
+  const upstream = provider();
+  const { env } = setup({
+    // Workerd's global fetch rejects unrelated receivers; Node fetch and arrow
+    // mocks tolerate them, so enforce the runtime contract at this boundary.
+    fetcher: async function (url, options) {
+      assert.equal(this, undefined, 'provider fetch must not receive the gateway instance as this');
+      return upstream.fetcher(url, options);
+    },
+  });
+  const connection = await worker.fetch(req('/api/connection'), env);
+  assert.equal(connection.status, 200);
+  assert.equal((await connection.json()).connected, true);
+  const replay = await worker.fetch(req(pathFor()), env);
+  assert.equal(replay.status, 200);
+  assert.equal((await replay.json()).illustrative, false);
+  assert.equal(upstream.calls.length, 4);
+});
+
 test('actual Worker flow returns a sourced live summary and rendered charts, never raw rows or secrets', async () => {
   const { env, calls } = setup();
   const response = await worker.fetch(req(pathFor(72)), env);
