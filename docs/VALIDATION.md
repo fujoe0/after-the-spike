@@ -1,21 +1,44 @@
-# Rebuild validation
+# Release validation
 
-- `npm test`: 20 passing tests for mint validation, completed windows, duplicate and malformed candles, return arithmetic, highest observed close, equal-half volume, missing data, pool side, provider authentication, redirect rejection, rate limits, mocked full replay and benchmark failure.
-- Local HTTP smoke test: homepage, configuration, synthetic replay and live-disabled response verified with a Node HTTP client.
-- Offline Chromium UI harness: desktop and mobile viewport, sample warning, playback/restart, formula expansion, PNG/JSON/CSV downloads and error handling. The browser was unable to navigate to the local server due to an environment restriction, so the UI was tested using the exact HTML/CSS/JS and mocked same-origin responses. This is not a live browser-to-provider test.
-- Original JUP export: independent calculation cross-check recorded separately; no provider data file is included in the rebuild.
-- Pending: real API authentication, live historical replay and actual phone sharing on the new deployment, external user testing, public data-use review and release security review.
+Updated 12 December 2026. This log separates automated evidence from actual provider and browser verification.
 
-## V2.1 (8 December 2026)
+## Live Worker release candidate
 
-- 23/23 automated tests passed on Node.js 22.16.0. Added tests for missing versus zero volume, half-window coverage and positive USD returns that underperform SOL.
-- Offline Chromium checks passed for BONK/WIF presets, readable calculation labels, report card generation and PNG download, and a 390px viewport without horizontal overflow. Local HTTP configuration endpoint responded; browser-to-localhost navigation was blocked by the test environment, so the browser checks used synthetic responses.
-- User-tested V2 on Windows: 20/20 tests, live connection, JUP 24h (23/24 token hours), BONK 48h (45/48), WIF 72h (72/72), PNG download. WIF reported volume fell 61.64% between equal 36-hour halves; arithmetic agreed with displayed inputs. These are observed application results, not independent provider-data verification.
-- V2.1 live API verification and public deployment remain pending. No provider dataset is bundled.
+- **41/41 Node tests passed**, with zero failures or skipped tests, on the release source prepared on 12 December.
+- Tests cover Solana mint validation, completed UTC windows, malformed/duplicate/missing candles, return arithmetic, quote-side pools, missing and zero volume, provider failure and unavailable SOL benchmark.
+- Live Worker tests cover missing credentials, disabled mode, missing bindings, Worker-to-gateway routing, selected display fields, PNG output, invalid arguments before provider access, persistent global quotas, concurrent coalescing, cache expiry, concurrency limits and disabled raw exports.
+- Syntax checks pass for the frontend and all new backend modules.
+- Frontend HTML/JavaScript inspection found no missing literal ID references or duplicate IDs.
+- An independent read-only frontend review found a report-card race during changing replays, long-symbol layout collisions and a cancellation-message issue. All three were corrected; frontend syntax and ID consistency checks passed again.
 
-## Display-only Worker review (8 December 2026)
+## Source and credential review
 
-- All 28 Node tests passed, including checks on the summary fields, PNG contents, sample rate limit, disabled live routes and mocked provider.
-- Wrangler 4.172.0 built the Worker with seven public assets. The bundle uses the assets and rate limiter bindings.
-- Requests to the local Workers runtime returned the two policy pages, a summary and two PNG charts. Both live routes returned HTTP 503. The raw export paths and private source paths checked returned HTTP 404.
-- An isolated Chromium session exercised the agreement form, playback, expanded calculation and PNG download at desktop (1280 px) and mobile (390 px) widths. Both viewports rendered without horizontal overflow. All replay requests stayed on the local origin.
+The four existing branches were inspected before release preparation. They share seven unique commits. All **48 unique historical text-file versions** were scanned for common CoinGecko, GitHub, AWS and private-key patterns plus long credential assignments. No matching credentials were detected. The only environment file in that history is the empty `.env.example`.
+
+This is a pattern-based review of the repository's reachable branch history, not a guarantee that every possible secret format can be detected. A final scan of the release files is required before public visibility is changed.
+
+The local starting point was a pinned, Git-blob-verified source snapshot, not a local `git clone`. Cloudflare's build checks run after it clones the connected repository.
+
+## Already verified: illustrative deployment
+
+On 12 December, Cloudflare cloned commit `31626514a4a14ead284f64da8024ff6bc4b4c08c`, passed 28/28 tests and deployed version `d64f3fa2-d396-4bcd-8554-18f97212b671`. The homepage and policy pages loaded without browser errors. That deployment was illustrative-only.
+
+## Pending for the live release
+
+- [ ] Cloudflare successfully bundles and deploys the live Worker and SQLite Durable Object migration.
+- [ ] The operator adds the existing CoinGecko key as an encrypted production secret.
+- [ ] Actual provider connection succeeds on the public host.
+- [ ] JUP 24h, BONK 48h and WIF 72h replays are checked against the displayed sources, timestamps and calculation inputs.
+- [ ] Missing-data reporting is confirmed using an actual incomplete window if available; mocked coverage remains recorded separately.
+- [ ] Desktop and 390px mobile layouts, chart reveal, calculation expansion and PNG download are checked on the new public deployment.
+- [ ] Two to four screenshots are added to the README.
+- [ ] The public repository's default branch contains the runnable release.
+- [ ] A publicly viewable demo of no more than three minutes is recorded from the working product.
+
+Do not mark the submission ready until the live-data and deliverable checks are completed. X publishing and final Superteam submission are separate final actions.
+
+## Historical local evidence
+
+The earlier V2 application was user-tested on Windows on 8 December: connection, JUP 24h (23/24 token hours), BONK 48h (45/48) and WIF 72h (72/72), plus PNG download. These observations belong to the earlier local application and do not establish that the new hosted live release works.
+
+The calculation engine also has an independently checked reference: token $1→$1.50 and SOL $100→$120 produce 50% token return, 20% SOL return and 25% relative outperformance. Missing timestamps are not filled, and volume changes compare equal halves rather than periods around the price peak.

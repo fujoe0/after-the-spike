@@ -27,3 +27,41 @@
   .plot-wrap { grid-template-columns: 30px minmax(0,1fr); }
   #report-title { font-size: 32px; }
 }
+
+/* Live replay controls and source record */
+.builder-head { margin: 20px 0; }
+.field-label { font-size: 12px; font-weight: 700; }
+#replay-form .agreement { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); font-size: 13px; align-items: flex-start; }
+#replay-form .agreement input { margin-top: 2px; }
+.presets button[aria-pressed="true"] { background: var(--lime); border-color: var(--green); color: var(--ink); }
+.presets button:hover { border-color: var(--green); }
+.cancel { margin-top: 12px; min-height: 36px; }
+.legend { font-size: 13px; gap: 16px; padding-top: 3px; }
+.legend b { font-weight: 700; letter-spacing: .01em; }
+.reveal-note { margin-top: 13px; font-size: 12px; color: var(--muted); }
+.formula-inputs { grid-template-columns: minmax(100px, 1.15fr) minmax(0, 1fr); font-size: 11px; gap: 8px 12px; margin-top: 12px; }
+.formula-inputs dd { font-variant-numeric: tabular-nums; }
+.receipt code { display: block; margin-top: 8px; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; color: var(--muted); }
+#scope { gap: 12px; }
+#receipts > p { margin: 12px 0; font-size: 13px; color: var(--muted); }
+.metric-row { grid-template-columns: minmax(0, 1fr) auto; }
+.metric-row strong { font-size: clamp(22px, 2.35vw, 31px); }
+.metric-row strong.na { font-size: 15px; }
+#sample-notice { margin-top: 8px; }
+.clipboard-copy { position: fixed; left: -10000px; top: 0; }
+#report-title:focus { outline: none; }
+#download { white-space: nowrap; }
+@media (max-width: 680px) {
+  .legend { font-size: 12px; }
+  #replay-form .agreement { font-size: 12px; }
+  .metric-row strong { font-size: 29px; }
+  .source-grid .panel { overflow: hidden; }
+  .section-label { font-size: 10px; }
+  .form-grid { gap: 16px 12px; }
+  .field input:not([type=radio]) { font-size: 16px; }
+  .mint-field input { font-size: 13px; }
+  .dialog-actions { flex-wrap: wrap; }
+}
+
+.report-heading > div:first-child { min-width: 0; }
+#report-title { overflow-wrap: anywhere; }

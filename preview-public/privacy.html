@@ -12,24 +12,25 @@
   <header><nav aria-label="Site"><a class="brand" href="/">After the Spike.</a><a href="/">Back to replay</a></nav></header>
   <main id="content">
     <h1>Privacy policy</h1>
-    <p class="date">Effective <time datetime="2026-12-08">8 December 2026</time></p>
-    <p>Joseph Sanni (Fujoe) operates After the Spike. This policy covers the display-only preview. You can use its synthetic replay without creating an account, connecting a wallet or supplying an API key.</p>
+    <p class="date">Effective <time datetime="2026-12-12">12 December 2026</time></p>
+    <p>Joseph Sanni (Fujoe) operates After the Spike. This policy covers the hosted market replay app and its synthetic example. You can explore either without creating an account, connecting a wallet or supplying your own API key.</p>
     <section>
       <h2>Serving a visit</h2>
       <p>If you review the app at a local address on your computer, your browser requests the replay from that computer. On the hosted version, your browser requests it from Cloudflare. Requests to the host include network information such as your IP address, the requested path and ordinary browser headers. The service uses this information to deliver content, maintain availability and limit excessive requests.</p>
-      <p>For rate limiting, the application passes the client IP address supplied by Cloudflare to Cloudflare’s rate limiter. It counts requests within a short window. The application keeps no visitor database or individual replay history. The rate-limit window is separate from any operational records the host keeps.</p>
-      <p>Cloudflare may process connection, security and usage records on its global network, including outside your country. Its handling and retention of those records are described in the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>. The operator uses no advertising trackers or third-party analytics scripts in this preview.</p>
+      <p>For rate limiting, the application passes the client IP address supplied by Cloudflare to Cloudflare’s rate limiter. It counts requests within a short window. The application keeps no account database or visitor profile. It retains aggregate request-budget counts to limit total provider usage, without attaching individual visitor identifiers. The rate-limit window is separate from any operational records the host keeps.</p>
+      <p>Cloudflare may process connection, security and usage records on its global network, including outside your country. Its handling and retention of those records are described in the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>. The operator uses no advertising trackers or third-party analytics scripts in this app.</p>
+      <p>For live requests, the server holds market observations only while calculating a report. It temporarily caches the resulting display summary and chart images for up to ten minutes, and may reuse a matching market request for sixty seconds. These temporary display results can disappear earlier when the service restarts or frees capacity. The app does not persist a raw market dataset or associate its cached reports with visitor profiles.</p>
     </section>
     <section>
       <h2>Opening and sharing a replay</h2>
       <p>The page holds your agreement choice in memory for the current page visit. The application sets no cookie and writes no browser storage entry to remember it. Your browser may keep copies of public page assets in its normal cache.</p>
-      <p>The replay runs on generated observations. Opening it sends no request or visitor information to CoinGecko. Following an external source link opens that site under its own privacy policy.</p>
-      <p>Saving a report card creates a file on your device. Copying a caption writes it to your clipboard. If you choose to share a report, your device’s sharing service sends it to the app or recipient you select. After the Spike does not receive the recipient’s details or maintain a list of your shares. You control saved copies on your device.</p>
+      <p>For a live replay, your browser sends the selected public token mint, window and optional UTC end time to the host. The server requests pool and hourly market data from CoinGecko using a server-held API key. The application does not intentionally forward your IP address, browser headers or agreement choice to CoinGecko. CoinGecko receives the server’s network request and market-query parameters. Checking the connection also makes a server request to CoinGecko. The separate synthetic example uses generated observations and makes no provider request. Following an external source link opens that site under its own privacy policy.</p>
+      <p>Saving a report card creates a file on your device. Copying a caption or window link writes it to your clipboard. A window link includes the public token mint, duration and UTC end time, but no API key or account identifier. If you choose to share a report, your device’s sharing service sends it to the app or recipient you select. After the Spike does not receive the recipient’s details or maintain a list of your shares. You control saved copies on your device.</p>
     </section>
     <section>
       <h2>Your privacy choices</h2>
       <p>You can end a visit by closing the page. To remove downloaded images, delete the files on your device. You can clear cached site files through your browser settings.</p>
-      <p>For questions or requests about personal data associated with a visit, contact the operator privately through the channel where you received the preview. Identify After the Spike and, if helpful, the approximate time of your visit. Do not post private details publicly. The <a href="https://github.com/fujoe0">maintainer’s public profile</a> identifies the operator.</p>
+      <p>For questions or requests about personal data associated with a visit, contact the operator privately through the channel where you received the app. Identify After the Spike and, if helpful, the approximate time of your visit. Do not post private details publicly. The <a href="https://github.com/fujoe0">maintainer’s public profile</a> identifies the operator.</p>
     </section>
   </main>
   <footer><nav aria-label="Policies"><a href="/">After the Spike</a><a href="/terms">User agreement</a><a href="/privacy" aria-current="page">Privacy policy</a></nav></footer>

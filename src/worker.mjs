@@ -1,79 +1,81 @@
-import { sampleReplay } from './replay.mjs';
+import { sampleReplay, ReplayError, WINDOWS, VERSION } from './replay.mjs';
 import { chartPaths, displaySummary, priceChart, volumeChart } from './display-replay.mjs';
+import { configured, requireLive, securityHeaders, json, imageResponse, errorResponse } from './http.mjs';
+import { replayArguments, LIMITS } from './replay-gateway.mjs';
 
-const securityHeaders = {
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'X-Frame-Options': 'DENY',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
-  'X-Robots-Tag': 'noindex, nofollow',
-};
-
-function json(data, status = 200, headers = {}) {
-  return Response.json(data, {
-    status,
-    headers: { ...securityHeaders, 'Cache-Control': 'no-store', ...headers },
-  });
-}
-
-// Only the fixed synthetic example is retained between requests. Cache completed
-// images, never a stream or promise attached to another request's I/O lifetime.
+const assets = new Set(['/', '/index.html', '/style.css', '/app.js', '/lens.svg', '/policy.css',
+  '/privacy', '/privacy.html', '/terms', '/terms.html', '/favicon.svg', '/robots.txt']);
 let sample, summary, priceImage, volumeImage;
 
-async function sampleResponse(pathname, request, env) {
+async function limit(request, binding, message) {
+  if (!binding?.limit) throw new ReplayError('The replay service is not ready yet. Please try again shortly.', 503);
   const key = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const { success } = await env.SAMPLE_RATE_LIMITER.limit({ key });
-  if (!success) {
-    return json({ error: 'Request limit reached. Try again in a minute.' }, 429, { 'Retry-After': '60' });
-  }
+  const result = await binding.limit({ key });
+  if (!result.success) throw new ReplayError(message, 429);
+}
+
+async function sampleResponse(pathname, request, env) {
+  await limit(request, env.SAMPLE_RATE_LIMITER, 'Request limit reached. Try again in a minute.');
   sample ??= sampleReplay();
   if (pathname === '/api/sample') {
     summary ??= displaySummary(sample);
     return json(summary);
   }
-  let image;
   if (pathname === chartPaths.price) {
-    priceImage ??= await priceChart(sample.points);
-    image = priceImage;
-  } else {
-    volumeImage ??= await volumeChart(sample.points);
-    image = volumeImage;
+    priceImage ??= new Uint8Array(await (await priceChart(sample.points)).arrayBuffer());
+    return imageResponse(priceImage, 300);
   }
-  return new Response(image, {
-    headers: { ...securityHeaders, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' },
-  });
+  volumeImage ??= new Uint8Array(await (await volumeChart(sample.points)).arrayBuffer());
+  return imageResponse(volumeImage, 300);
 }
+
+function gateway(env) {
+  if (!env.REPLAY_GATEWAY?.idFromName || !env.REPLAY_GATEWAY?.get) {
+    throw new ReplayError('Live replay is being connected. Explore the illustrative replay meanwhile.', 503);
+  }
+  return env.REPLAY_GATEWAY.get(env.REPLAY_GATEWAY.idFromName('global-provider-budget-v1'));
+}
+
 export default {
   async fetch(request, env) {
     try {
-      const { pathname } = new URL(request.url);
+      const url = new URL(request.url);
+      const { pathname } = url;
       if (pathname.startsWith('/api/')) {
-        if (request.method !== 'GET') {
-          return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+        if (request.method !== 'GET') return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET' });
+        if (pathname === '/api/config') {
+          const live = configured(env) && Boolean(env.REPLAY_GATEWAY?.get && env.LIVE_RATE_LIMITER?.limit);
+          return json({
+            version: VERSION, live, rawExports: false, mode: live ? 'live' : 'illustrative',
+            windows: WINDOWS, chartTtlSeconds: LIMITS.artifactTtlMs / 1000,
+            ...(live ? {} : { reason: 'Live replay is not connected yet. You can explore the illustrative replay.' }),
+          });
         }
-        switch (pathname) {
-          case '/api/config':
-            return json({ live: false, rawExports: false });
-          case '/api/sample':
-          case chartPaths.price:
-          case chartPaths.volume:
-            return await sampleResponse(pathname, request, env);
-          case '/api/connection':
-          case '/api/replay':
-            return json({ error: 'This preview uses illustrative data only. Explore the illustrative replay.' }, 503);
-          default:
-            return json({ error: 'Not found.' }, 404);
+        if (pathname === '/api/sample' || Object.values(chartPaths).includes(pathname)) {
+          return await sampleResponse(pathname, request, env);
         }
+        if (pathname === '/api/connection' || pathname === '/api/replay') {
+          requireLive(env);
+          const liveGateway = gateway(env);
+          if (pathname === '/api/replay') replayArguments(url);
+          await limit(request, env.LIVE_RATE_LIMITER, 'You have reached the replay request limit. Try again in a minute.');
+          return await liveGateway.fetch(new Request(url.href, { method: 'GET' }));
+        }
+        if (/^\/api\/live\/[a-f0-9-]{36}\/(price|volume)\.png$/.test(pathname)) {
+          requireLive(env);
+          await limit(request, env.SAMPLE_RATE_LIMITER, 'Chart request limit reached. Try again in a minute.');
+          return await gateway(env).fetch(new Request(url.href, { method: 'GET' }));
+        }
+        return json({ error: 'Not found.' }, 404);
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return json({ error: 'Method not allowed.' }, 405, { Allow: 'GET, HEAD' });
       }
+      if (!assets.has(pathname)) return json({ error: 'Not found.' }, 404);
       const asset = await env.ASSETS.fetch(request);
       const headers = new Headers(asset.headers);
       for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
       return new Response(asset.body, { status: asset.status, headers });
-    } catch {
-      return json({ error: 'An unexpected server error occurred.' }, 500);
-    }
+    } catch (error) { return errorResponse(error); }
   },
 };

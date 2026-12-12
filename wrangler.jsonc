@@ -1,9 +1,14 @@
 {
   "name": "after-the-spike-preview",
-  "main": "src/worker.mjs",
+  "main": "src/entry.mjs",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "preview_urls": false,
+  "vars": { "ALLOW_PUBLIC_LIVE": "true" },
+  "durable_objects": {
+    "bindings": [{ "name": "REPLAY_GATEWAY", "class_name": "ReplayGateway" }]
+  },
+  "migrations": [{ "tag": "replay-gateway-v1", "new_sqlite_classes": ["ReplayGateway"] }],
   "assets": {
     "directory": "./preview-public",
     "binding": "ASSETS",
@@ -17,6 +22,11 @@
         "limit": 30,
         "period": 60
       }
+    },
+    {
+      "name": "LIVE_RATE_LIMITER",
+      "namespace_id": "54121002",
+      "simple": { "limit": 4, "period": 60 }
     }
   ]
 }

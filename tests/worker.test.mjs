@@ -6,12 +6,16 @@ import { sampleReplay } from '../src/replay.mjs';
 
 const request = (path, options) => new Request('https://preview.example' + path, options);
 
-test('preview stays illustrative even if live settings are present', async () => {
+test('live replay needs both configuration and its quota bindings', async () => {
   const env = { COINGECKO_API_KEY: 'unused', ALLOW_PUBLIC_LIVE: 'true', ENABLE_RAW_EXPORTS: 'true' };
   const config = await worker.fetch(request('/api/config'), env);
   assert.equal(config.status, 200);
   assert.equal(config.headers.get('Cache-Control'), 'no-store');
-  assert.deepEqual(await config.json(), { live: false, rawExports: false });
+  const settings = await config.json();
+  assert.equal(settings.live, false);
+  assert.equal(settings.rawExports, false);
+  assert.equal(settings.mode, 'illustrative');
+  assert.deepEqual(settings.windows, [24, 48, 72]);
   for (const path of ['/api/connection', '/api/replay', '/api/replay?export=csv']) {
     assert.equal((await worker.fetch(request(path), env)).status, 503);
   }
@@ -29,17 +33,20 @@ test('sample exposes only display fields derived from the existing synthetic rep
   const source = sampleReplay();
   assert.equal(data.illustrative, true);
   assert.deepEqual(Object.keys(data).sort(), [
-    'claims', 'coverage', 'illustrative', 'images', 'metrics', 'period', 'pool',
+    'benchmarkPool', 'claims', 'coverage', 'evidence', 'expiresAt', 'fetchedAt', 'illustrative', 'images', 'metrics', 'notes', 'period', 'pool',
     'priceScale', 'summary', 'token', 'version', 'volumeReason',
   ]);
   assert.deepEqual(data.coverage, source.coverage);
   assert.equal(data.summary, source.summary);
-  assert.deepEqual(data.claims, source.claims.map(({ label, value, text, formula }) => (
-    { label, value: Number(value.toFixed(2)), text, formula }
+  assert.deepEqual(data.claims, source.claims.map(({ label, value, text, formula, inputs }) => (
+    { label, value: Number(value.toFixed(2)), text, formula, inputs }
   )));
   assert.deepEqual(data.period, { start: source.period.start, end: source.period.end, hours: source.period.hours });
-  assert.deepEqual(data.token, { symbol: source.token.symbol, name: source.token.name });
-  assert.deepEqual(data.pool, { name: source.pool.name, dex: source.pool.dex });
+  assert.deepEqual(data.token, { symbol: source.token.symbol, name: source.token.name, address: null });
+  assert.deepEqual(data.pool, { name: source.pool.name, dex: source.pool.dex, address: null, side: null, url: null });
+  assert.deepEqual(data.evidence, []);
+  assert.equal(data.fetchedAt, null);
+  assert.equal(data.expiresAt, null);
   assert.deepEqual(data.metrics, {
     volumeBeforeUsd: source.metrics.volumeBeforeUsd, volumeAfterUsd: source.metrics.volumeAfterUsd,
   });

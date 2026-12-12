@@ -16,18 +16,31 @@ function priceScale(points) {
 const counts = ({ observed, expected }) => ({ observed, expected });
 const rounded = value => Number.isFinite(value) ? Number(value.toFixed(2)) : null;
 
-export function displaySummary(replay) {
+const poolURL = address => address ? `https://www.geckoterminal.com/solana/pools/${address}` : null;
+const inputNames = new Set(['startingOpen', 'finalClose', 'tokenStart', 'tokenEnd', 'solStart', 'solEnd',
+  'highestClose', 'closeTime', 'firstHalfUsd', 'secondHalfUsd', 'hoursPerHalf',
+  'firstHalfHoursObserved', 'secondHalfHoursObserved']);
+const scalarInputs = inputs => Object.fromEntries(Object.entries(inputs || {}).filter(([key, value]) => (
+  inputNames.has(key) && (value === null || typeof value === 'string' || typeof value === 'number' && Number.isFinite(value))
+)));
+
+export function displaySummary(replay, { images = chartPaths, expiresAt = null } = {}) {
   const { version, illustrative, period, token, pool, coverage, metrics, volumeReason } = replay;
   // Keep this an allowlist. The calculation model also holds observations,
   // provider receipts, timestamps of peaks and individual inputs to formulas.
   return {
     version, illustrative,
     period: { start: period.start, end: period.end, hours: period.hours },
-    token: { name: token.name, symbol: token.symbol },
-    pool: { name: pool.name, dex: pool.dex },
+    token: { name: token.name, symbol: token.symbol, address: token.address || null },
+    pool: { name: pool.name, dex: pool.dex, address: pool.address || null, side: pool.side || null, url: poolURL(pool.address) },
+    benchmarkPool: {
+      name: replay.benchmarkPool?.name || 'SOL benchmark', address: replay.benchmarkPool?.address || null,
+      dex: replay.benchmarkPool?.dex || null, url: poolURL(replay.benchmarkPool?.address),
+    },
+    fetchedAt: replay.fetchedAt || null, expiresAt,
     summary: replay.summary,
-    claims: replay.claims.map(({ label, value, text, formula }) => ({
-      label, value: rounded(value), text, formula,
+    claims: replay.claims.map(({ label, value, text, formula, inputs }) => ({
+      label, value: rounded(value), text, formula, inputs: scalarInputs(inputs),
     })),
     coverage: {
       token: counts(coverage.token),
@@ -38,7 +51,9 @@ export function displaySummary(replay) {
       volumeBeforeUsd: rounded(metrics.volumeBeforeUsd),
       volumeAfterUsd: rounded(metrics.volumeAfterUsd),
     },
-    volumeReason, priceScale: priceScale(replay.points), images: chartPaths,
+    volumeReason, priceScale: priceScale(replay.points), images,
+    evidence: (replay.evidence || []).map(({ label, endpoint, fetchedAt }) => ({ label, endpoint, fetchedAt })),
+    notes: [...(replay.notes || [])],
   };
 }
 

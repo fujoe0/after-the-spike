@@ -8,3 +8,4 @@ exports/
 .DS_Store
 .wrangler/
 .dev.vars*
+!.dev.vars.example

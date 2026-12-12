@@ -1,56 +1,76 @@
-# Deployment and submission gates
+# Deployment
 
-1. Keep the existing private Site unchanged. Import this clean rebuild into the private GitHub repository and run `npm ci && npm test` from a clean clone.
-2. Choose a Node.js 22-compatible host. Run `npm start` and set `PORT` to the platform's port. For container hosts, use `HOST=0.0.0.0`.
-3. Add the CoinGecko key using the host's private environment-variable settings. Do not copy the original Site's credential into a repository. Rotate a key if it may have been exposed.
-4. The server binds to loopback by default. On a non-loopback host, live data remains disabled unless `ALLOW_PUBLIC_LIVE=true`. Only enable this after confirming the applicable CoinGecko terms for public display, retention and derived reports. A loopback server must not be exposed through a reverse proxy before the same review.
-5. Keep `ENABLE_RAW_EXPORTS=false` for public use. This setting only enables live raw JSON/CSV downloads in a loopback session; the browser necessarily receives observations for chart rendering, so disabling downloads is not a substitute for licensing review.
-6. Before public access, verify rate limits against the actual plan. The current single-process server has a 60-second in-memory cache, in-flight request coalescing, four requests/minute per socket IP, twelve uncached requests/minute globally, and a six-request concurrency cap. Use platform-level authentication or throttling as appropriate. Do not trust arbitrary forwarded IP headers. Use HTTPS on the public host.
-7. Test connection and at least three real historical windows, including a missing-data case. Verify token identity, pool side, SOL benchmark, timestamps, calculations and mobile exports. Capture actual product footage for the demo; the synthetic sample must not be presented as a real event.
-8. Scan the full repository and history for credentials before making it public. Confirm code/asset licensing, data attribution and hackathon requirements. Check the public URL in a signed-out browser. Complete the demo video and submission only after the release gates pass.
+## Current Cloudflare application
 
-The standalone rebuild does not implement immutable saved replay links, historical pool discovery or persistent storage. These were not part of the verified original workflow and are not promised in the submission.
+- Worker: `after-the-spike-preview`
+- URL: https://after-the-spike-preview.joesanni7.workers.dev/
+- Repository: `fujoe0/after-the-spike`
+- Connected production branch: `cloudflare-illustrative-preview`
+- Root directory: `/`
+- Build command: `npm ci && npm test`
+- Deploy command: `npx --yes wrangler@4.172.0 deploy`
+- Builds for other branches: disabled
 
-## Render staging settings (proposed)
+The name retains `preview` to preserve the established URL. The release supports live mode after the server secret is configured.
 
-Use a new Web Service linked to the private GitHub repository and branch `rebuild-v2.1`. Select Node, root directory blank, build command `npm ci && npm test`, start command `npm start`, health check path `/api/config`. Choose Free if available. Configure `HOST=0.0.0.0`, keep `ENABLE_RAW_EXPORTS=false` and `ALLOW_PUBLIC_LIVE=false`. Render supplies the port. Do not add the live key or enable public live access until the data-use review and user approval are complete. An illustrative-only staging URL can be used for smoke testing; it is not a live-data demo. Free services may sleep or have resource limits. Check the host's current plan terms before creating the service.
+## Server secret
 
-## Cloudflare Workers illustrative preview
+Add `COINGECKO_API_KEY` as a **Secret** in the Worker's production variables and secrets. Paste the existing CoinGecko Pro/Analyst key there, not in source or a build log. Keep it out of ordinary text variables, client code, URLs and `.env.example`.
 
-The `cloudflare-illustrative-preview` branch uses `src/worker.mjs` and serves only
-`preview-public/` as static assets. Run `npm ci && npm test`, then
-`npx --yes wrangler@4.172.0 deploy --dry-run` to verify the bundle. Use Workers Free and
-the Cloudflare-provided workers.dev hostname. Keep credentials out of build and
-runtime settings. The preview has no provider request path, and its config always
-disables live data and raw live exports. The local Node entry point remains
-available for existing local workflows.
+`wrangler.jsonc` sets `ALLOW_PUBLIC_LIVE=true` for this release. Both the switch and a non-empty key are required. Missing credentials leave live mode disabled and keep the separately labelled synthetic example available.
 
-The illustrative sample uses a Cloudflare rate limiting binding at 30 requests
-per minute per client IP in each Cloudflare location. The counters are approximate.
-This limit protects the sample endpoint and is unsuitable as a global provider
-quota. Live publication requires data-use review, user approval and separate
-quota controls before adding any provider credential.
+The original ChatGPT Site stores an encrypted secret called `CoinGecko`; that value is not automatically available to this Worker. The operator must add the existing key directly to Cloudflare.
 
-### Workers Builds configuration
+## Runtime bindings
 
-Configured on 12 December 2026 for the existing `after-the-spike-preview` Worker:
+The checked configuration includes:
 
-| Setting | Value |
-| --- | --- |
-| Repository | `fujoe0/after-the-spike` |
-| Production branch | `cloudflare-illustrative-preview` |
-| Root directory | `/` |
-| Build command | `npm ci && npm test` |
-| Deploy command | `npx --yes wrangler@4.172.0 deploy` |
-| Preview builds for other branches | Disabled |
+- Static assets from `preview-public/`, bound as `ASSETS`.
+- `SAMPLE_RATE_LIMITER`: 30 requests per minute per client IP at each Cloudflare location.
+- `LIVE_RATE_LIMITER`: 4 connection/replay requests per minute per client IP at each location.
+- `REPLAY_GATEWAY`: one named SQLite Durable Object that coordinates live provider work.
+- A `replay-gateway-v1` SQLite migration for the `ReplayGateway` class exported by `src/entry.mjs`.
 
-Pushes to this branch run the test suite before deployment. Connecting an existing
-Worker does not itself deploy the current branch; a subsequent commit starts the
-first build. Confirm the resulting commit, build status and active deployment in
-Cloudflare before treating an update as published.
+The client-IP limit is local to a Cloudflare location. The single gateway separately reserves provider calls against persistent global counters: 60 calls per minute and 10,000 per UTC day. Failed calls count. These are conservative application limits, not a statement of the user's current provider entitlement.
 
-The public preview address is
-https://after-the-spike-preview.joesanni7.workers.dev.
-It remains a synthetic demonstration, without a CoinGecko credential or live
-market requests. Do not use `main` (the documentation-only branch) as the production
-branch for this Worker.
+The gateway permits four concurrent uncached replays. It coalesces matching requests and caches a report for 60 seconds. Display summaries and rendered PNG charts are kept in memory for up to 10 minutes (maximum 64 reports); they may disappear earlier if the object restarts or the cache is full. The app explains expiry and asks the visitor to rebuild.
+
+Only aggregate quota counters are persisted. The application does not persist raw provider observations or a visitor database. Cloudflare's platform operations are governed separately by its policies.
+
+## Deployment verification
+
+1. Run `npm ci && npm test`.
+2. Push the tested source to the configured production branch. Cloudflare builds, tests and deploys it.
+3. Confirm the expected Git commit and a successful build, then the active deployment at 100%.
+4. Add the encrypted server secret, if it is not already configured.
+5. Open the app, review the terms, check the provider connection and build JUP 24h, BONK 48h and WIF 72h replays.
+6. Check the selected mint/pool, UTC range, coverage and displayed formula inputs. Independently recompute at least one return and one volume comparison.
+7. Verify a deliberate invalid-input error, a visible missing-data case where available, report PNG generation, attribution and mobile layout.
+
+Keep results in `docs/VALIDATION.md`. Do not describe a successful mock or synthetic replay as a real provider test.
+
+## Local development
+
+Use Node.js 22 or newer:
+
+```sh
+npm ci
+npm test
+cp .dev.vars.example .dev.vars
+npx --yes wrangler@4.172.0 dev --local --ip 127.0.0.1 --port 8787
+```
+
+The `.dev.vars` file is ignored. The safe `.dev.vars.example` is included. For the earlier Node workflow, copy `.env.example` to `.env` and run `npm start`.
+
+## Data use and attribution
+
+The public product presents analytical charts and original comparisons with source credit. Dated PNG reports include the window, source and coverage. It does not offer a reusable market dataset or general provider API access.
+
+CoinGecko's official licensing FAQ describes public analytical display and dated research reports under its standard paid-plan rights. The actual key must remain covered by the user's active plan or the hackathon access terms. Complimentary Long Tail access ends on 31 December 2026; continued live access afterward needs valid provider access.
+
+- https://support.coingecko.com/articles/1043089972-what-are-the-differences-between-commercial-and-custom-licenses
+- https://www.coingecko.com/en/api_terms
+- https://brand.coingecko.com/resources/attribution-guide
+- https://developers.cloudflare.com/durable-objects/platform/pricing/
+
+To stop live requests, set `ALLOW_PUBLIC_LIVE=false` and deploy that configuration, or remove the server secret. The synthetic example remains separate.
