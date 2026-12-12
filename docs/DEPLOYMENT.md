@@ -30,3 +30,27 @@ per minute per client IP in each Cloudflare location. The counters are approxima
 This limit protects the sample endpoint and is unsuitable as a global provider
 quota. Live publication requires data-use review, user approval and separate
 quota controls before adding any provider credential.
+
+### Workers Builds configuration
+
+Configured on 12 December 2026 for the existing `after-the-spike-preview` Worker:
+
+| Setting | Value |
+| --- | --- |
+| Repository | `fujoe0/after-the-spike` |
+| Production branch | `cloudflare-illustrative-preview` |
+| Root directory | `/` |
+| Build command | `npm ci && npm test` |
+| Deploy command | `npx --yes wrangler@4.172.0 deploy` |
+| Preview builds for other branches | Disabled |
+
+Pushes to this branch run the test suite before deployment. Connecting an existing
+Worker does not itself deploy the current branch; a subsequent commit starts the
+first build. Confirm the resulting commit, build status and active deployment in
+Cloudflare before treating an update as published.
+
+The public preview address is
+https://after-the-spike-preview.joesanni7.workers.dev.
+It remains a synthetic demonstration, without a CoinGecko credential or live
+market requests. Do not use `main` (the documentation-only branch) as the production
+branch for this Worker.
