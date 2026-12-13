@@ -134,7 +134,7 @@ Actual JUP 24-hour, BONK 48-hour and WIF 72-hour replays were inspected on the d
 
 Desktop chart reveal, formula expansion and report-card preview worked. Caption/window-link controls displayed success feedback. A 390px viewport override showed no horizontal overflow. Completed PNG download still needs independent confirmation: browser download inspection was unavailable even though the report preview rendered successfully.
 
-Final product screenshots, public repository access and the publicly viewable demo video remain to be completed before the submission is marked ready. These production observations are recorded separately from synthetic and mocked-provider tests.
+Four production screenshots are included above, and the repository is public. The builder confirmed that the application and replay work at the renamed Fujoe preview address. The 92-second walkthrough is prepared; a publicly viewable demo permalink and final submission confirmation remain pending. These production observations are recorded separately from synthetic and mocked-provider tests.
 
 ## References
 
