@@ -6,7 +6,7 @@ After the Spike turns a Solana token's movement into a dated, inspectable market
 
 Built by **Joseph Sanni / Fujoe** for **Long Tail 2026 — Analytics, Data & Media**.
 
-- [Hosted app](https://after-the-spike-preview.joesanni7.workers.dev/)
+- [Hosted app](https://after-the-spike-preview.fujoe.workers.dev/)
 - [Validation](docs/VALIDATION.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Submission preparation](docs/SUBMISSION-DRAFT.md)
