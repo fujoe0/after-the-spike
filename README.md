@@ -7,6 +7,7 @@ After the Spike turns a Solana token's movement into a dated, inspectable market
 Built by **Joseph Sanni / Fujoe** for **Long Tail 2026 — Analytics, Data & Media**.
 
 - [Hosted app](https://after-the-spike-preview.fujoe.workers.dev/)
+- [Demo video — 72 seconds](https://x.com/fujoe_/status/2132110223670480915)
 - [Validation](docs/VALIDATION.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
 - [Submission preparation](docs/SUBMISSION-DRAFT.md)
@@ -134,7 +135,7 @@ Actual JUP 24-hour, BONK 48-hour and WIF 72-hour replays were inspected on the d
 
 Desktop chart reveal, formula expansion and report-card preview worked. Caption/window-link controls displayed success feedback. A 390px viewport override showed no horizontal overflow. Completed PNG download still needs independent confirmation: browser download inspection was unavailable even though the report preview rendered successfully.
 
-Four production screenshots are included above, and the repository is public. The builder confirmed that the application and replay work at the renamed Fujoe preview address. The 92-second walkthrough is prepared; a publicly viewable demo permalink and final submission confirmation remain pending. These production observations are recorded separately from synthetic and mocked-provider tests.
+Four production screenshots are included above, and the repository is public. The builder confirmed that the application and replay work at the renamed Fujoe preview address. The updated 72-second [demo film is published on X](https://x.com/fujoe_/status/2132110223670480915). Final competition submission remains unconfirmed. These production observations are recorded separately from synthetic and mocked-provider tests.
 
 ## References
 
