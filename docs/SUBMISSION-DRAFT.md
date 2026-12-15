@@ -1,6 +1,16 @@
 # After the Spike — submission draft
 
-Research checked on 12 December 2026. This document prepares the submission; it does not record a submitted entry. Deployment and media links must be filled from successful release receipts.
+Research checked on 12 December 2026; handoff status updated on 15 December 2026. This document prepares the submission; it does not record a submitted entry.
+
+## Current handoff — 15 December 2026
+
+- **Live app:** https://after-the-spike-preview.fujoe.workers.dev/
+- **Public repository:** https://github.com/fujoe0/after-the-spike
+- **Published X demo — 72 seconds:** https://x.com/fujoe_/status/2132110223670480915
+
+The builder has published the updated 72-second demo film. It supersedes the earlier walkthrough and the 2:35 recording plan below. Completed release evidence is recorded in the [README](../README.md#release-verification) and [VALIDATION.md](VALIDATION.md); the older pre-release table below is retained as history.
+
+**Still unconfirmed:** the organizer tags on the published X post and the final competition submission receipt. The required X guidance is **@coingecko_api** and **@superteam**; publication of the demo alone does not confirm that both tags are present.
 
 ## Official requirements and dates
 
@@ -10,11 +20,11 @@ Requirements from the [Analytics, Data & Media listing](https://superteam.fun/ea
 
 - Working app/demo, public GitHub repository, publicly viewable video of at most three minutes (YouTube, Loom or X).
 - README setup, safe `.env.example`, CoinGecko-use and Solana-use explanations, two to four screenshots/GIFs; identify work from 1 December when extending an existing project.
-- Meaningful CoinGecko data and Solana use, visible attribution, no exposed keys or fabricated results. Submit the working generator with sample output; one project per track.
+- Meaningful CoinGecko data and Solana use, visible attribution, no exposed keys or fabricated results. Submit the working generator with sample output. **One project, one track; different projects may be entered in different tracks.**
 
 Solana onchain data qualifies; wallets/transactions are optional. Judging covers usefulness, data use, execution, integration, design and accurate/original insight. X guidance: tag **@coingecko_api** and **@superteam**. No minimum post count was stated.
 
-The Builder Kit includes having posted on X with both tags in its before-submission checklist. The user retains that publishing step.
+The Builder Kit includes having posted on X with both tags in its before-submission checklist. The demo post has now been published; whether that post includes both organizer tags still needs checking.
 
 The Analyst-access claim cutoff is **12 December, 23:59 UTC** (**13 December, 00:59 Lagos**); access ends **31 December 2026**. The project already has an issued key; do not request another.
 
@@ -30,9 +40,9 @@ The [attribution guide](https://brand.coingecko.com/resources/attribution-guide)
 
 The [API terms](https://www.coingecko.com/en/api_terms), especially sections 4, 6 and 7, govern plan scope, attribution, caching and public-product policies. Use a short cache, protect credentials, and maintain an accessible user agreement and privacy policy. The terms call for refreshing display caches at least every 24 hours, protecting stored data and deleting stored provider data on termination, subject to the published-report clarification above. These conditions do not require replacing analytical functionality with synthetic-only output.
 
-## Verified implementation versus release status
+## Historical pre-release implementation review — superseded
 
-This snapshot is based on the local source and documentation inspected before release integration; it is not a new production test.
+This table records the source and documentation inspected before release integration. Its outstanding-evidence column is historical, not the current release checklist. See the [README release verification](../README.md#release-verification) and [VALIDATION.md](VALIDATION.md) for completed production observations and remaining limits. This handoff update is not a new production test.
 
 | Item | Verified in source at this review | Release evidence still needed |
 | --- | --- | --- |
@@ -54,9 +64,9 @@ Do not describe immutable saved reports, streaming ticks, historical liquidity l
 | Track | Analytics, Data & Media |
 | Builder | Joseph Sanni / Fujoe |
 | Short description | Turn a Solana token move into an explained, dated visual report. |
-| Live app | Fill from verified public deployment |
-| Public GitHub repository | Fill from verified public repository |
-| Demo video | Fill from publicly accessible YouTube, Loom or X upload; maximum three minutes |
+| Live app | https://after-the-spike-preview.fujoe.workers.dev/ |
+| Public GitHub repository | https://github.com/fujoe0/after-the-spike |
+| Demo video | https://x.com/fujoe_/status/2132110223670480915 — published 72-second film |
 
 ### Project description
 
@@ -78,7 +88,9 @@ The input is a Solana token mint. The replay is built from actual Solana DEX poo
 
 The December 2026 work includes the replay interface, deterministic comparison calculations, server-only CoinGecko integration, source/coverage presentation, analytical report-card generation, validation and deployment. Before submission, align this statement with the final commit history and explicitly identify any component that predates 1 December. Do not claim an earlier component was newly built.
 
-## Demo plan — target 2 minutes 35 seconds
+## Historical demo plan — target 2 minutes 35 seconds (superseded)
+
+This earlier recording plan and its voiceover script are retained for reference. The submission uses the [published 72-second film](https://x.com/fujoe_/status/2132110223670480915), an animated tour of actual app captures, rather than this planned recording.
 
 Record the actual released app with real provider data. Choose the token and period after checking their returned observations. Keep the token and SOL labels readable throughout.
 
@@ -94,7 +106,7 @@ Record the actual released app with real provider data. Choose the token and per
 
 Use authentic screen footage. If a synthetic sample appears, leave its illustrative label visible and explain it. A failure or incomplete window is valid evidence of handling limitations; do not replace it with fabricated market results.
 
-### Complete voiceover script
+### Historical voiceover script — not used in the published film
 
 The script below avoids numerical claims that would need rewriting when a different live window is recorded. Speak at a comfortable pace, leaving room to show each interaction. Target approximately 2:35; trim pauses before cutting evidence.
 
@@ -126,7 +138,9 @@ Once I have checked the replay, I generate a report card. The token and SOL are 
 
 That is After the Spike: four layers, one move. A clear visual explanation, with calculations readers can inspect. Built with CoinGecko's Solana onchain data for the Long Tail Analytics, Data and Media track.
 
-## Final X post options — prepared, not published
+## Earlier X post options — retained for reference
+
+The builder's published demo post is linked in the current handoff above. These alternative captions remain unpublished reference options; their inclusion of both organizer tags does not verify the tags on the actual post.
 
 Use one after the public app has passed its release check. Replace `LIVE_URL` with the verified app address. Counts below include both tags, line breaks and a 23-character URL allowance, following [X's link-counting rule](https://help.x.com/en/using-x/how-to-post-a-link); each stays below the standard 280-character limit. No real market percentages are claimed.
 
@@ -174,4 +188,4 @@ Suggested attachment: the strongest real report card with large token/SOL labels
 
 ## Final handoff
 
-Development, deployment, screenshots, the video asset and the copy can be completed before asking the user to publish. **X posts and the actual hackathon submission remain for the user.** Replace the three link placeholders only after checking that judges can open them without account-specific access. If video hosting remains unfinished, report that as a remaining deliverable rather than calling the entry submission-ready.
+The live application, public repository and published 72-second demo are linked above. Review the completed form against the Analytics, Data & Media track, confirm the published X post contains the organizer tags, and retain the final submission receipt. **Final competition submission remains unconfirmed and is still for the user to complete.** No X post was changed and no competition form was submitted by this documentation update.
